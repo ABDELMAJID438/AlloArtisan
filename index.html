@@ -416,6 +416,9 @@
       cursor: pointer;
     }
   </style>
+  <link rel="manifest" href="/AlloArtisan/manifest.webmanifest">
+<meta name="theme-color" content="#0f172a">
+<link rel="apple-touch-icon" href="/AlloArtisan/icon-192.png">
 </head>
 <body>
 
@@ -680,5 +683,13 @@
 
     searchInput.addEventListener("input", renderArtisans);
   </script>
+  <script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", () => {
+      navigator.serviceWorker.register("/AlloArtisan/sw.js").catch(() => {});
+    });
+  }
+</script>
+
 </body>
 </html>
