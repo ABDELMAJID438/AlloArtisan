@@ -152,6 +152,12 @@
       font-weight: 600;
     }
 
+    .cat-btn.verified-toggle.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+    }
+
     .section-meta {
       padding: 0 16px 10px;
       display: flex;
@@ -417,8 +423,8 @@
     }
   </style>
   <link rel="manifest" href="/AlloArtisan/manifest.webmanifest">
-<meta name="theme-color" content="#0f172a">
-<link rel="apple-touch-icon" href="/AlloArtisan/icon-192.png">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="apple-touch-icon" href="/AlloArtisan/icon-192.png">
 </head>
 <body>
 
@@ -439,13 +445,16 @@
   </header>
 
   <div class="categories" id="categories">
-    <button class="cat-btn active" data-cat="Tous">Tous</button>
-    <button class="cat-btn" data-cat="Mécanicien">Mécanicien</button>
-    <button class="cat-btn" data-cat="Électricien">Électricien</button>
-    <button class="cat-btn" data-cat="Plombier">Plombier</button>
-    <button class="cat-btn" data-cat="Réparateur">Réparateur</button>
-    <button class="cat-btn" data-cat="Maçon">Maçon</button>
-    <button class="cat-btn" data-cat="Soudeur">Soudeur</button>
+    <button type="button" class="cat-btn verified-toggle active" id="verifiedFilterBtn">
+      ✓ Vérifiés
+    </button>
+    <button type="button" class="cat-btn active" data-cat="Tous">Tous</button>
+    <button type="button" class="cat-btn" data-cat="Mécanicien">Mécanicien</button>
+    <button type="button" class="cat-btn" data-cat="Électricien">Électricien</button>
+    <button type="button" class="cat-btn" data-cat="Plombier">Plombier</button>
+    <button type="button" class="cat-btn" data-cat="Réparateur">Réparateur</button>
+    <button type="button" class="cat-btn" data-cat="Maçon">Maçon</button>
+    <button type="button" class="cat-btn" data-cat="Soudeur">Soudeur</button>
   </div>
 
   <div class="section-meta">
@@ -524,17 +533,19 @@
       messagingSenderId: "757740213619",
       appId: "1:757740213619:web:d10ab312de43ed2209a106"
     };
-    
-    const SUPPORT_DISPLAY = "+227 99767701"; // Remplace par ton numéro support
+
+    const SUPPORT_DISPLAY = "+227 99767701";
 
     const hasConfig = !firebaseConfig.apiKey.startsWith("REMPLACE_");
     let db = null;
     let artisans = [];
     let currentCategory = "Tous";
+    let onlyVerified = true;
 
+    const verifiedBtn = document.getElementById("verifiedFilterBtn");
     const listEl = document.getElementById("artisanList");
     const searchInput = document.getElementById("searchInput");
-    const catButtons = document.querySelectorAll(".cat-btn");
+    const catButtons = document.querySelectorAll(".cat-btn[data-cat]");
     const countEl = document.getElementById("resultCount");
     const modal = document.getElementById("addModal");
     const form = document.getElementById("artisanForm");
@@ -549,28 +560,65 @@
       return raw.replace(/[^\d]/g, "");
     }
 
-    function renderArtisans() {
-      const query = searchInput.value.toLowerCase().trim();
+    function sortArtisans(list) {
+      return [...list].sort((a, b) => {
+        const verA = a.verifie === true ? 1 : 0;
+        const verB = b.verifie === true ? 1 : 0;
+        if (verB !== verA) return verB - verA;
 
-      const filtered = artisans.filter(a => {
-        const matchCat = currentCategory === "Tous" || a.metier === currentCategory;
-        const matchQuery =
-          (a.nom || "").toLowerCase().includes(query) ||
-          (a.metier || "").toLowerCase().includes(query) ||
-          (a.specialite || "").toLowerCase().includes(query) ||
-          (a.quartier || "").toLowerCase().includes(query);
-        return matchCat && matchQuery;
+        const prioA = Number(a.priorite || 0);
+        const prioB = Number(b.priorite || 0);
+        if (prioB !== prioA) return prioB - prioA;
+
+        const dateA = a.createdAt?.toMillis ? a.createdAt.toMillis() : 0;
+        const dateB = b.createdAt?.toMillis ? b.createdAt.toMillis() : 0;
+        return dateB - dateA;
+      });
+    }
+
+    function applyFiltersAndRender() {
+      const term = (searchInput?.value || "").trim().toLowerCase();
+
+      const filtered = artisans.filter((artisan) => {
+        if (onlyVerified && artisan.verifie !== true) return false;
+
+        if (currentCategory && currentCategory !== "Tous") {
+          const metier = (artisan.metier || "").toLowerCase();
+          if (metier !== currentCategory.toLowerCase()) return false;
+        }
+
+        if (term) {
+          const haystack = [
+            artisan.nom,
+            artisan.metier,
+            artisan.specialite,
+            artisan.quartier,
+            artisan.telephone
+          ]
+            .filter(Boolean)
+            .join(" ")
+            .toLowerCase();
+
+          if (!haystack.includes(term)) return false;
+        }
+
+        return true;
       });
 
-      filtered.sort((a, b) => (b.verifie === true) - (a.verifie === true));
-      countEl.textContent = `${filtered.length} résultat${filtered.length > 1 ? "s" : ""}`;
+      const sorted = sortArtisans(filtered);
+      if (countEl) {
+        countEl.textContent = `${sorted.length} résultat${sorted.length > 1 ? "s" : ""}`;
+      }
+      renderArtisans(sorted);
+    }
 
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="empty-msg">Aucun professionnel enregistré pour le moment.</div>`;
+    function renderArtisans(list) {
+      if (list.length === 0) {
+        listEl.innerHTML = `<div class="empty-msg">Aucun professionnel trouvé pour ces filtres.</div>`;
         return;
       }
 
-      listEl.innerHTML = filtered.map(a => {
+      listEl.innerHTML = list.map(a => {
         const initials = getInitials(a.nom || "A");
         const phone = cleanPhone(a.telephone || "");
         const badgeHTML = a.verifie ? `<span class="badge">Vérifié</span>` : "";
@@ -601,14 +649,14 @@
 
       onSnapshot(collection(db, "artisans"), (snapshot) => {
         artisans = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-        renderArtisans();
+        applyFiltersAndRender();
       }, (err) => {
         countEl.textContent = "Erreur Firestore";
         listEl.innerHTML = `<div class="empty-msg">Impossible de charger les artisans (${err.message}).</div>`;
       });
     } else {
       countEl.textContent = "Mode local (clés non configurées)";
-      renderArtisans();
+      applyFiltersAndRender();
     }
 
     document.getElementById("openModalBtn").addEventListener("click", () => {
@@ -646,6 +694,7 @@
         quartier,
         telephone,
         verifie: false,
+        priorite: 0,
         createdAt: serverTimestamp()
       };
 
@@ -657,7 +706,7 @@
           await addDoc(collection(db, "artisans"), payload);
         } else {
           artisans.push(payload);
-          renderArtisans();
+          applyFiltersAndRender();
         }
         form.reset();
         statusEl.textContent = "Artisan ajouté.";
@@ -672,24 +721,30 @@
       }
     });
 
+    verifiedBtn?.addEventListener("click", () => {
+      onlyVerified = !onlyVerified;
+      verifiedBtn.classList.toggle("active", onlyVerified);
+      applyFiltersAndRender();
+    });
+
     catButtons.forEach(btn => {
       btn.addEventListener("click", () => {
         catButtons.forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         currentCategory = btn.getAttribute("data-cat");
-        renderArtisans();
+        applyFiltersAndRender();
       });
     });
 
-    searchInput.addEventListener("input", renderArtisans);
+    searchInput.addEventListener("input", applyFiltersAndRender);
   </script>
   <script>
-  if ("serviceWorker" in navigator) {
-    window.addEventListener("load", () => {
-      navigator.serviceWorker.register("/AlloArtisan/sw.js").catch(() => {});
-    });
-  }
-</script>
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("/AlloArtisan/sw.js").catch(() => {});
+      });
+    }
+  </script>
 
 </body>
 </html>
