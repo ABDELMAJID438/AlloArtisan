@@ -284,6 +284,13 @@
       background-color: #F0FDF4;
     }
 
+    .btn-verify {
+      grid-column: 1 / -1;
+      background-color: var(--accent-bg);
+      color: #92400E;
+      border: 1px solid #FDE68A;
+    }
+
     .empty-msg {
       text-align: center;
       background: var(--bg-surface);
@@ -618,11 +625,20 @@
         return;
       }
 
+      const verifyPhone = cleanPhone(SUPPORT_DISPLAY);
+
       listEl.innerHTML = list.map(a => {
         const initials = getInitials(a.nom || "A");
         const phone = cleanPhone(a.telephone || "");
         const badgeHTML = a.verifie ? `<span class="badge">Vérifié</span>` : "";
         const waMsg = encodeURIComponent(`Bonjour ${a.nom}, je vous contacte via AlloArtisan pour un service de ${a.metier}.`);
+
+        const verifyMsg = encodeURIComponent(
+          `Bonjour AlloArtisan, je souhaite faire vérifier mon profil : ${a.nom} (${a.metier}, ${a.quartier || ""}, ID: ${a.id || "n/a"}).`
+        );
+        const verifyBtnHTML = a.verifie
+          ? ""
+          : `<a href="https://wa.me/${verifyPhone}?text=${verifyMsg}" class="btn btn-verify" target="_blank" rel="noopener">Demander la vérification</a>`;
 
         return `
           <div class="card ${a.verifie ? "verified-card" : ""}">
@@ -637,6 +653,7 @@
             <div class="actions">
               <a href="tel:+${phone}" class="btn btn-call">Appeler</a>
               <a href="https://wa.me/${phone}?text=${waMsg}" class="btn btn-wa" target="_blank" rel="noopener">WhatsApp</a>
+              ${verifyBtnHTML}
             </div>
           </div>
         `;
