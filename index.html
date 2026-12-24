@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AlloArtisan — Annuaire de professionnels</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-page: #F4F6F9;
+      --bg-surface: #FFFFFF;
+      --primary: #0F2B46;
+      --accent: #D97706;
+      --accent-bg: #FEF3C7;
+      --text-main: #111827;
+      --text-secondary: #4B5563;
+      --text-muted: #6B7280;
+      --border: #E5E7EB;
+      --whatsapp: #16A34A;
+      --shadow-sm: 0 1px 2px rgba(15, 43, 70, 0.05);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      padding-bottom: 84px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      background-color: var(--bg-surface);
+      padding: 16px 16px 14px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--primary);
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-icon {
+      width: 28px;
+      height: 28px;
+      background-color: var(--primary);
+      color: #fff;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .brand span {
+      color: var(--accent);
+    }
+
+    .city-pill {
+      font-size: 0.72rem;
+      font-weight: 600;
+      color: var(--primary);
+      background-color: #EEF2F6;
+      padding: 5px 10px;
+      border-radius: 20px;
+      border: 1px solid #DCE3EC;
+    }
+
+    .search-wrapper {
+      position: relative;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      width: 17px;
+      height: 17px;
+      pointer-events: none;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 11px 14px 11px 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background-color: #F9FAFB;
+      color: var(--text-main);
+      font-size: 0.92rem;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--primary);
+      background-color: var(--bg-surface);
+    }
+
+    .categories {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding: 14px 16px;
+      scrollbar-width: none;
+    }
+
+    .categories::-webkit-scrollbar {
+      display: none;
+    }
+
+    .cat-btn {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background-color: var(--bg-surface);
+      color: var(--text-secondary);
+      font-size: 0.83rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .cat-btn.active {
+      background-color: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+      font-weight: 600;
+    }
+
+    .section-meta {
+      padding: 0 16px 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .container {
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background-color: var(--bg-surface);
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card.verified-card {
+      border-left: 4px solid var(--accent);
+    }
+
+    .card-top {
+      display: flex;
+      gap: 13px;
+      align-items: center;
+    }
+
+    .avatar {
+      width: 52px;
+      height: 52px;
+      border-radius: 12px;
+      background-color: #EEF2F6;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 1.05rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid #DCE3EC;
+    }
+
+    .info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .name-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      background-color: var(--accent-bg);
+      color: #92400E;
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-weight: 600;
+      border: 1px solid #FDE68A;
+    }
+
+    .job {
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-top: 3px;
+    }
+
+    .location {
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      margin-top: 3px;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      padding-top: 4px;
+      border-top: 1px solid #F3F4F6;
+    }
+
+    .btn {
+      text-decoration: none;
+      text-align: center;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      cursor: pointer;
+    }
+
+    .btn-call {
+      background-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .btn-wa {
+      color: var(--whatsapp);
+      border: 1px solid #BBF7D0;
+      background-color: #F0FDF4;
+    }
+
+    .empty-msg {
+      text-align: center;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border);
+      border-radius: 12px;
+      padding: 36px 20px;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    /* Modale formulaire d'ajout */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 43, 70, 0.55);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 300;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg-surface);
+      border-radius: 18px 18px 0 0;
+      padding: 20px 18px 28px;
+      box-shadow: 0 -8px 28px rgba(0, 0, 0, 0.18);
+    }
+
+    .modal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .close-btn {
+      background: #F3F4F6;
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 0.9rem;
+      background: #F9FAFB;
+      outline: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+      border-color: var(--primary);
+      background: #FFFFFF;
+    }
+
+    .form-status {
+      font-size: 0.82rem;
+      margin-bottom: 10px;
+      min-height: 18px;
+      color: var(--primary);
+      font-weight: 500;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 64px;
+      background-color: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      align-items: center;
+      z-index: 200;
+    }
+
+    .nav-item {
+      color: var(--text-muted);
+      text-decoration: none;
+      background: none;
+      border: none;
+      font-size: 0.72rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+
+    .nav-item.active {
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    .nav-cta {
+      background-color: var(--primary);
+      color: #FFFFFF;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="brand-row">
+      <div class="brand">
+        <div class="brand-icon">A</div>
+        <div>Allo<span>Artisan</span></div>
+      </div>
+      <div class="city-pill">Maradi • Madarounfa</div>
+    </div>
+    <div class="search-wrapper">
+      <svg class="search-icon" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+      </svg>
+      <input type="text" id="searchInput" class="search-box" placeholder="Rechercher un métier, une spécialité, un quartier...">
+    </div>
+  </header>
+
+  <div class="categories" id="categories">
+    <button class="cat-btn active" data-cat="Tous">Tous</button>
+    <button class="cat-btn" data-cat="Mécanicien">Mécanicien</button>
+    <button class="cat-btn" data-cat="Électricien">Électricien</button>
+    <button class="cat-btn" data-cat="Plombier">Plombier</button>
+    <button class="cat-btn" data-cat="Réparateur">Réparateur</button>
+    <button class="cat-btn" data-cat="Maçon">Maçon</button>
+    <button class="cat-btn" data-cat="Soudeur">Soudeur</button>
+  </div>
+
+  <div class="section-meta">
+    <span>Professionnels disponibles</span>
+    <span id="resultCount">Chargement...</span>
+  </div>
+
+  <main class="container" id="artisanList"></main>
+
+  <!-- Modale d'ajout -->
+  <div class="modal-backdrop" id="addModal" aria-hidden="true">
+    <div class="modal">
+      <div class="modal-head">
+        <div class="modal-title">Ajouter / inscrire un artisan</div>
+        <button class="close-btn" id="closeModalBtn" type="button">&times;</button>
+      </div>
+      <form id="artisanForm">
+        <div class="field">
+          <label for="nomInput">Nom complet</label>
+          <input id="nomInput" type="text" required placeholder="Ex. Moussa Abdou">
+        </div>
+        <div class="field">
+          <label for="metierSelect">Métier</label>
+          <select id="metierSelect" required>
+            <option value="Mécanicien">Mécanicien</option>
+            <option value="Électricien">Électricien</option>
+            <option value="Plombier">Plombier</option>
+            <option value="Réparateur">Réparateur</option>
+            <option value="Maçon">Maçon</option>
+            <option value="Soudeur">Soudeur</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="specialiteInput">Spécialité</label>
+          <input id="specialiteInput" type="text" required placeholder="Ex. Moto, frigos, portails">
+        </div>
+        <div class="field">
+          <label for="quartierInput">Quartier / Ville</label>
+          <input id="quartierInput" type="text" required placeholder="Ex. Madarounfa Centre">
+        </div>
+        <div class="field">
+          <label for="telInput">Téléphone WhatsApp (format international sans +)</label>
+          <input id="telInput" type="tel" required placeholder="Ex. 22796123456">
+        </div>
+        <div class="form-status" id="formStatus"></div>
+        <button type="submit" class="btn btn-call" style="width:100%;" id="submitBtn">Enregistrer dans Firestore</button>
+      </form>
+    </div>
+  </div>
+
+  <nav class="bottom-nav">
+    <button type="button" class="nav-item active" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+      <span>Accueil</span>
+    </button>
+    <button type="button" class="nav-cta" id="openModalBtn">+ Ajouter un artisan</button>
+    <button type="button" class="nav-item" id="supportBtn">
+      <span>Support</span>
+    </button>
+  </nav>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore,
+      collection,
+      addDoc,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyDi-nCUx8C8PR0xTBJ9yLwRcZme8tM-TTQ",
+      authDomain: "alloartisan-72ac1.firebaseapp.com",
+      projectId: "alloartisan-72ac1",
+      storageBucket: "alloartisan-72ac1.firebasestorage.app",
+      messagingSenderId: "757740213619",
+      appId: "1:757740213619:web:d10ab312de43ed2209a106"
+    };
+    
+    const SUPPORT_DISPLAY = "+227 99767701"; // Remplace par ton numéro support
+
+    const hasConfig = !firebaseConfig.apiKey.startsWith("REMPLACE_");
+    let db = null;
+    let artisans = [];
+    let currentCategory = "Tous";
+
+    const listEl = document.getElementById("artisanList");
+    const searchInput = document.getElementById("searchInput");
+    const catButtons = document.querySelectorAll(".cat-btn");
+    const countEl = document.getElementById("resultCount");
+    const modal = document.getElementById("addModal");
+    const form = document.getElementById("artisanForm");
+    const statusEl = document.getElementById("formStatus");
+    const submitBtn = document.getElementById("submitBtn");
+
+    function getInitials(name) {
+      return name.trim().split(/\s+/).map(n => n[0]).slice(0, 2).join("").toUpperCase();
+    }
+
+    function cleanPhone(raw) {
+      return raw.replace(/[^\d]/g, "");
+    }
+
+    function renderArtisans() {
+      const query = searchInput.value.toLowerCase().trim();
+
+      const filtered = artisans.filter(a => {
+        const matchCat = currentCategory === "Tous" || a.metier === currentCategory;
+        const matchQuery =
+          (a.nom || "").toLowerCase().includes(query) ||
+          (a.metier || "").toLowerCase().includes(query) ||
+          (a.specialite || "").toLowerCase().includes(query) ||
+          (a.quartier || "").toLowerCase().includes(query);
+        return matchCat && matchQuery;
+      });
+
+      filtered.sort((a, b) => (b.verifie === true) - (a.verifie === true));
+      countEl.textContent = `${filtered.length} résultat${filtered.length > 1 ? "s" : ""}`;
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="empty-msg">Aucun professionnel enregistré pour le moment.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(a => {
+        const initials = getInitials(a.nom || "A");
+        const phone = cleanPhone(a.telephone || "");
+        const badgeHTML = a.verifie ? `<span class="badge">Vérifié</span>` : "";
+        const waMsg = encodeURIComponent(`Bonjour ${a.nom}, je vous contacte via AlloArtisan pour un service de ${a.metier}.`);
+
+        return `
+          <div class="card ${a.verifie ? "verified-card" : ""}">
+            <div class="card-top">
+              <div class="avatar">${initials}</div>
+              <div class="info">
+                <div class="name-row">${a.nom} ${badgeHTML}</div>
+                <div class="job">${a.metier} • ${a.specialite || ""}</div>
+                <div class="location">📍 ${a.quartier || ""}</div>
+              </div>
+            </div>
+            <div class="actions">
+              <a href="tel:+${phone}" class="btn btn-call">Appeler</a>
+              <a href="https://wa.me/${phone}?text=${waMsg}" class="btn btn-wa" target="_blank" rel="noopener">WhatsApp</a>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    if (hasConfig) {
+      const app = initializeApp(firebaseConfig);
+      db = getFirestore(app);
+
+      onSnapshot(collection(db, "artisans"), (snapshot) => {
+        artisans = snapshot.docs.map(doc => ({ id: doc.id, ...doc.data() }));
+        renderArtisans();
+      }, (err) => {
+        countEl.textContent = "Erreur Firestore";
+        listEl.innerHTML = `<div class="empty-msg">Impossible de charger les artisans (${err.message}).</div>`;
+      });
+    } else {
+      countEl.textContent = "Mode local (clés non configurées)";
+      renderArtisans();
+    }
+
+    document.getElementById("openModalBtn").addEventListener("click", () => {
+      statusEl.textContent = "";
+      modal.classList.add("open");
+      modal.setAttribute("aria-hidden", "false");
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      modal.classList.remove("open");
+      modal.setAttribute("aria-hidden", "true");
+    });
+
+    document.getElementById("supportBtn").addEventListener("click", () => {
+      alert(`Support AlloArtisan : ${SUPPORT_DISPLAY}`);
+    });
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const nom = document.getElementById("nomInput").value.trim();
+      const metier = document.getElementById("metierSelect").value;
+      const specialite = document.getElementById("specialiteInput").value.trim();
+      const quartier = document.getElementById("quartierInput").value.trim();
+      const telephone = cleanPhone(document.getElementById("telInput").value);
+
+      if (telephone.length < 8) {
+        statusEl.textContent = "Vérifie le numéro (format international sans +).";
+        return;
+      }
+
+      const payload = {
+        nom,
+        metier,
+        specialite,
+        quartier,
+        telephone,
+        verifie: false,
+        createdAt: serverTimestamp()
+      };
+
+      submitBtn.disabled = true;
+      statusEl.textContent = "Enregistrement...";
+
+      try {
+        if (db) {
+          await addDoc(collection(db, "artisans"), payload);
+        } else {
+          artisans.push(payload);
+          renderArtisans();
+        }
+        form.reset();
+        statusEl.textContent = "Artisan ajouté.";
+        setTimeout(() => {
+          modal.classList.remove("open");
+          modal.setAttribute("aria-hidden", "true");
+        }, 500);
+      } catch (err) {
+        statusEl.textContent = `Erreur : ${err.message}`;
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    catButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        catButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentCategory = btn.getAttribute("data-cat");
+        renderArtisans();
+      });
+    });
+
+    searchInput.addEventListener("input", renderArtisans);
+  </script>
+</body>
+</html>
