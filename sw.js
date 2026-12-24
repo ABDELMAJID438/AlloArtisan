@@ -1,4 +1,4 @@
-const CACHE_NAME = "alloartisan-v2";
+const CACHE_NAME = "alloartisan-v3";
 const ASSETS = [
   "/AlloArtisan/",
   "/AlloArtisan/index.html",
@@ -63,4 +63,4 @@ self.addEventListener("fetch", (event) => {
       });
     })
   );
-}ff;
+});
