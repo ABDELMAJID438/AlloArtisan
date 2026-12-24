@@ -462,6 +462,7 @@
     <button type="button" class="cat-btn" data-cat="Réparateur">Réparateur</button>
     <button type="button" class="cat-btn" data-cat="Maçon">Maçon</button>
     <button type="button" class="cat-btn" data-cat="Soudeur">Soudeur</button>
+    <button type="button" class="cat-btn" data-cat="Cirage">Cirage</button>
   </div>
 
   <div class="section-meta">
@@ -492,19 +493,20 @@
             <option value="Réparateur">Réparateur</option>
             <option value="Maçon">Maçon</option>
             <option value="Soudeur">Soudeur</option>
+            <option value="Cirage">Cirage</option>
           </select>
         </div>
         <div class="field">
           <label for="specialiteInput">Spécialité</label>
-          <input id="specialiteInput" type="text" required placeholder="Ex. Moto, frigos, portails">
+          <input id="specialiteInput" type="text" required placeholder="Ex. Chaussures cuir, baskets, moto, frigos">
         </div>
         <div class="field">
           <label for="quartierInput">Quartier / Ville</label>
           <input id="quartierInput" type="text" required placeholder="Ex. Madarounfa Centre">
         </div>
         <div class="field">
-          <label for="telInput">Téléphone WhatsApp (format international sans +)</label>
-          <input id="telInput" type="tel" required placeholder="Ex. 22796123456">
+          <label for="telInput">Téléphone WhatsApp de l'artisan (ex. 96123456)</label>
+          <input id="telInput" type="tel" required placeholder="Ex. 96123456">
         </div>
         <div class="form-status" id="formStatus"></div>
         <button type="submit" class="btn btn-call" style="width:100%;" id="submitBtn">Enregistrer dans Firestore</button>
@@ -564,7 +566,11 @@
     }
 
     function cleanPhone(raw) {
-      return raw.replace(/[^\d]/g, "");
+      let num = raw.replace(/[^\d]/g, "");
+      if (num.length === 8) {
+        num = "227" + num;
+      }
+      return num;
     }
 
     function sortArtisans(list) {
@@ -625,20 +631,23 @@
         return;
       }
 
-      const verifyPhone = cleanPhone(SUPPORT_DISPLAY);
+      const dispatchPhone = cleanPhone(SUPPORT_DISPLAY);
 
       listEl.innerHTML = list.map(a => {
         const initials = getInitials(a.nom || "A");
-        const phone = cleanPhone(a.telephone || "");
         const badgeHTML = a.verifie ? `<span class="badge">Vérifié</span>` : "";
-        const waMsg = encodeURIComponent(`Bonjour ${a.nom}, je vous contacte via AlloArtisan pour un service de ${a.metier}.`);
+
+        // Dispatch centralisé : les clients contactent AlloArtisan (vrai numéro de l'artisan gardé dans Firestore)
+        const dispatchMsg = encodeURIComponent(
+          `Bonjour AlloArtisan, je souhaite être mis en relation avec ${a.nom} (${a.metier}, ${a.quartier || ""}, ID: ${a.id || "n/a"}).`
+        );
 
         const verifyMsg = encodeURIComponent(
           `Bonjour AlloArtisan, je souhaite faire vérifier mon profil : ${a.nom} (${a.metier}, ${a.quartier || ""}, ID: ${a.id || "n/a"}).`
         );
         const verifyBtnHTML = a.verifie
           ? ""
-          : `<a href="https://wa.me/${verifyPhone}?text=${verifyMsg}" class="btn btn-verify" target="_blank" rel="noopener">Demander la vérification</a>`;
+          : `<a href="https://wa.me/${dispatchPhone}?text=${verifyMsg}" class="btn btn-verify" target="_blank" rel="noopener">Demander la vérification</a>`;
 
         return `
           <div class="card ${a.verifie ? "verified-card" : ""}">
@@ -651,8 +660,8 @@
               </div>
             </div>
             <div class="actions">
-              <a href="tel:+${phone}" class="btn btn-call">Appeler</a>
-              <a href="https://wa.me/${phone}?text=${waMsg}" class="btn btn-wa" target="_blank" rel="noopener">WhatsApp</a>
+              <a href="tel:+${dispatchPhone}" class="btn btn-call">Appeler</a>
+              <a href="https://wa.me/${dispatchPhone}?text=${dispatchMsg}" class="btn btn-wa" target="_blank" rel="noopener">WhatsApp</a>
               ${verifyBtnHTML}
             </div>
           </div>
@@ -700,7 +709,7 @@
       const telephone = cleanPhone(document.getElementById("telInput").value);
 
       if (telephone.length < 8) {
-        statusEl.textContent = "Vérifie le numéro (format international sans +).";
+        statusEl.textContent = "Vérifie le numéro (ex. 96123456 ou 22796123456).";
         return;
       }
 
